@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Wer Higgsi umbaut: content unten auf "angepasst" setzen, damit ein Update vorher nachfragt. -->
-<meta name="higgsi-fassung" content="2026-11-28">
+<meta name="higgsi-fassung" content="2026-11-29">
 <title>Higgsi</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <style>
@@ -767,7 +767,7 @@ const drawCompose = keep => {
         onclick: () => { S.persons = S.persons.includes(x.name) ? S.persons.filter(n => n !== x.name) : [...S.persons, x.name]; drawCompose(true); } }),
       local ? h("button", { class: "pedit", text: "Ändern", title: "Umbenennen, Fotos tauschen oder entfernen", "aria-label": x.name + " ändern", onclick: () => { pop = ""; drawCompose(true); openPerson(x); } }) : null)),
       auList().map(([id, x]) => h("div", { class: "prow pwait" },
-        h("div", { class: "pw" }, h("b", { text: x.name }), h("small", { text: x.state === "failed" ? "Hat nicht geklappt. " + (x.msg || "") : local ? "Wird gerade angelegt …" : "Wartet, bis Higgsi auf deinem Computer offen ist." })),
+        h("div", { class: "pw" }, h("b", { text: x.name }), h("small", { text: x.state === "failed" ? "Hat nicht geklappt. " + (x.msg || "") : local ? "Wird gerade angelegt …" : "Öffne Higgsi kurz am Computer, dann ist die Person hier." })),
         h("button", { class: "pedit", text: "Entfernen", "aria-label": x.name + " entfernen", onclick: () => auDrop(id) }))),
       h("button", { class: "pi padd", text: "+ Person hinzufügen", onclick: () => { pop = ""; drawCompose(true); openPerson(null); } }),
       !local && NODESK && people().length ? h("p", { class: "hint pnote", text: "Ändern oder entfernen kannst du Personen in Higgsi auf deinem Computer." }) : null))
@@ -875,7 +875,7 @@ const fetchMedia = async j => {
     j.blob = URL.createObjectURL(new Blob([bytes], { type: TYPES[extOf(j)] }));
     await loadEdited(j);
     pvQueue(j);
-  } catch (e) { j.mediaErr = "Vorschau nicht möglich, die Datei liegt aber im Ordner Bilder, Higgsi."; }
+  } catch (e) { j.mediaErr = "Vorschau nicht möglich, die Datei liegt aber im Ordner Higgsi in deinem Ordner Bilder."; }
   j.loading = false; drawJob(j);
 };
 /* bearbeitete Fassung: zuletzt gesicherte Datei, die noch existiert */
@@ -984,7 +984,7 @@ const drawHelp = () => {
       H.mcp === "noclaude" ? t("Higgsi läuft nur in Claude. Öffne die App dort, dann klappt die Verbindung.") :
       [t(H.mcpMsg || "Öffne in Claude die Einstellungen, dann Connectors, und füge Higgsfield hinzu. Danach einmal bei Higgsfield anmelden."), btn("Nochmal prüfen", () => { H.mcp = "?"; boot(); })]),
     step(3, done.acc, mac("Zugriff auf den Mac erlauben"),
-      done.acc ? t("Erledigt. Deine Bilder liegen im Ordner Bilder, Higgsi.") :
+      done.acc ? t("Erledigt. Deine Bilder liegen im Ordner Higgsi in deinem Ordner Bilder.") :
       H.acc === "prompt" ? [t("Damit Higgsi Bilder anzeigen, speichern und Personen merken kann. Alles bleibt auf deinem Mac."), btn("Zugriff erlauben", askAccess)] :
       H.acc === "denied" ? [t("Du hast den Zugriff abgelehnt. Hier kannst du ihn wieder einschalten."), btn("Zugriff einstellen", askAccess)] :
       H.acc === "noapp" ? t("Geht, sobald Higgsi als App installiert ist.") :
@@ -1019,7 +1019,7 @@ const recheck = async () => {
   drawHelp();
   if (mcp && H.mcp !== "ok" && H.mcp !== "?") refreshBalance();
 };
-$("helpoff").onclick = () => { S.helpOff = true; save(); drawHelp(); if (H.acc === "prompt" || H.acc === "denied") note("Damit Bilder und Videos direkt hier angezeigt und im Ordner Bilder, Higgsi gespeichert werden, braucht die App Zugriff auf deinen Mac.", "Zugriff erlauben", async () => { await askAccess(); if (H.acc === "granted") note(""); }); };
+$("helpoff").onclick = () => { S.helpOff = true; save(); drawHelp(); if (H.acc === "prompt" || H.acc === "denied") note("Damit Bilder und Videos direkt hier angezeigt und im Ordner Higgsi in deinem Ordner Bilder gespeichert werden, braucht die App Zugriff auf deinen Mac.", "Zugriff erlauben", async () => { await askAccess(); if (H.acc === "granted") note(""); }); };
 window.addEventListener("focus", () => { if (helpShown()) recheck(); });
 
 /* Personen anlegen, umbenennen, entfernen: Fotos in Bilder/Higgsi/personen, Eintrag in profil.json */
@@ -1069,7 +1069,7 @@ const savePerson = async () => {
   PD.busy = true; drawPerson();
   if (PD.mode === "remote") return savePersonFar(name);
   try {
-    let prof; try { prof = await readProfile(); } catch (e) { throw new Error("Die Datei profil.json im Ordner Bilder, Higgsi lässt sich nicht lesen. Damit nichts verloren geht, wurde nichts geändert."); }
+    let prof; try { prof = await readProfile(); } catch (e) { throw new Error("Die Datei profil.json im Ordner Higgsi in deinem Ordner Bilder lässt sich nicht lesen. Damit nichts verloren geht, wurde nichts geändert."); }
     const pdir = DIR + "/personen"; await desk.fs.mkdir(pdir, { recursive: true });
     const fotos = [];
     for (const x of PD.photos) {
@@ -1128,8 +1128,8 @@ const drawPerson = focus => {
   if (!PD) return;
   const box = $("pdbox"), cancel = h("button", { class: "btn", text: "Abbrechen", onclick: closePerson });
   if (PD.mode === "nophone" || PD.mode === "sent" || PD.mode === "done") {
-    const T = PD.mode === "sent" ? ["Fast fertig", PD.name + " ist gespeichert. Higgsi legt die Person an, sobald es auf deinem Computer offen ist. Danach wählst du sie hier unten beim @-Zeichen aus.",
-        H.comp === "ok" ? "Läuft Higgsi auf deinem Computer gerade, dauert das nur einen Moment." : "Du hast Higgsi noch nicht auf deinem Computer eingerichtet? Hol das einmal nach, dann ist die Person da."]
+    const T = PD.mode === "sent" ? ["Fast fertig", PD.name + " ist gespeichert. Öffne Higgsi kurz am Computer, dann ist die Person hier. Danach wählst du sie unten beim @-Zeichen aus.",
+        H.comp === "ok" ? "Ist Higgsi am Computer schon offen, dauert das nur einen Moment." : "Du hast Higgsi noch nicht am Computer eingerichtet? Hol das einmal nach, dann ist die Person hier."]
       : PD.mode === "done" ? ["Fertig", PD.name + " ist angelegt. Wähle die Person unten beim @-Zeichen aus, dann kommt sie ins Bild.", "Am Handy ist sie auch gleich da. Die Fotos bleiben auf deinem Mac."]
       : PD.person ? ["Ändern geht am Computer", "Umbenennen, Fotos tauschen oder entfernen kannst du eine Person in Higgsi auf deinem Computer.", "Auswählen kannst du sie hier jederzeit."]
       : ["Person am Computer anlegen", "Öffne Higgsi auf deinem Computer und klick unten auf + Person hinzufügen. Gib einen Namen ein und wähle 1 bis 3 Fotos.", "Danach ist die Person auch hier da."];
@@ -1138,13 +1138,13 @@ const drawPerson = focus => {
   } else if (PD.mode === "noaccess") {
     const inApp = !!desk?.fs, canAsk = inApp && (H.acc === "prompt" || H.acc === "denied");
     box.replaceChildren(...[h("h2", { text: "Person hinzufügen" }), h("h1", { id: "pdtitle", text: "Erst Zugriff auf den Mac erlauben" }),
-      h("p", { text: "Die Fotos einer Person speichert Higgsi nur auf deinem Mac, im Ordner Bilder, Higgsi. Dafür braucht Higgsi den Zugriff auf deinen Mac." }),
+      h("p", { text: "Die Fotos einer Person speichert Higgsi nur auf deinem Mac, im Ordner Higgsi in deinem Ordner Bilder. Dafür braucht Higgsi den Zugriff auf deinen Mac." }),
       h("p", { text: inApp ? (canAsk ? "Erlaube ihn einmal, danach kannst du hier Personen anlegen." : "Claude erlaubt diesen Zugriff für Higgsi gerade nicht.") : "Das geht in der installierten App. Öffne Higgsi in der Claude-App auf deinem Mac und wähle Als App installieren." }),
       h("div", { class: "dacts" }, h("button", { class: canAsk ? "btn" : "btn go", text: canAsk ? "Später" : "Verstanden", onclick: closePerson }),
         canAsk ? h("button", { class: "btn go", text: "Zugriff erlauben", onclick: async () => { await askAccess(); if (local && PD) { PD.mode = "edit"; drawPerson(true); } } }) : null)].filter(Boolean));
   } else if (PD.mode === "confirm") {
     box.replaceChildren(...[h("h2", { text: "Person entfernen" }), h("h1", { id: "pdtitle", text: PD.person.name + " entfernen?" }),
-      h("p", { text: "Die Person verschwindet aus Higgsi. Ihre Fotos aus dem Ordner Bilder, Higgsi, personen kommen in den Papierkorb, du kannst sie dort zurückholen." }),
+      h("p", { text: "Die Person verschwindet aus Higgsi. Ihre Fotos kommen in den Papierkorb, du kannst sie dort zurückholen." }),
       PD.err ? h("p", { class: "err", text: PD.err }) : null,
       h("div", { class: "dacts" }, h("button", { class: "btn", text: "Abbrechen", disabled: PD.busy, onclick: () => { PD.mode = "edit"; drawPerson(); } }),
         h("button", { class: "btn go", text: PD.busy ? "Wird entfernt …" : "Entfernen", disabled: PD.busy, onclick: removePerson }))].filter(Boolean));
@@ -1160,7 +1160,7 @@ const drawPerson = focus => {
     drop.ondragleave = () => drop.classList.remove("over");
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addPhotos([...(e.dataTransfer?.files || [])]); };
     box.replaceChildren(...[h("h2", { text: "Wer ist im Bild" }), h("h1", { id: "pdtitle", text: PD.person ? "Person ändern" : "Person hinzufügen" }),
-      h("p", { text: PD.mode === "remote" ? "Gib einen Namen ein und wähle 1 bis 3 klare, helle Fotos vom Gesicht. Angelegt wird die Person, sobald Higgsi auf deinem Computer offen ist."
+      h("p", { text: PD.mode === "remote" ? "Gib einen Namen ein und wähle 1 bis 3 klare, helle Fotos vom Gesicht. Danach öffnest du Higgsi kurz am Computer, dann ist die Person hier."
         : "Gib einen Namen ein und wähle 1 bis 3 klare, helle Fotos vom Gesicht. Higgsi nimmt sie als Vorlage, sobald du die Person auswählst." }),
       h("label", {}, "Name", input), drop,
       PD.err ? h("p", { class: "err", role: "alert", text: PD.err }) : null,
@@ -1182,6 +1182,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && PD && !PD.
 let pvDb = null, pvAssets = null, pvReady = false, pvStop = false, pvLane = Promise.resolve();
 const PV = {}, pvBusy = new Set(), PVID = /^[A-Za-z0-9_-]{8,80}$/;
 const pvOf = j => PV[j.id] ? "/_blob/" + PV[j.id] : "";
+/* scharfe Fassung (lange Kante 1280) für die große Ansicht und das Bearbeiten am Handy; die Kacheln bleiben bei der kleinen Vorschau, damit die Galerie schnell lädt */
+const PVG = {}, PVAT = {};
+const sharpOf = j => PVG[j.id] ? "/_blob/" + PVG[j.id] : "";
 const pvShot = (src, video, max = 960, q = .84) => new Promise((res, rej) => {
   const el = video ? document.createElement("video") : new Image();
   const t = setTimeout(() => rej(new Error("Zeitüberschreitung")), 30000);
@@ -1203,20 +1206,20 @@ const pvShot = (src, video, max = 960, q = .84) => new Promise((res, rej) => {
 });
 const pvMake = async j => {
   try {
-    if (pvStop || PV[j.id] || !j.blob) return;
-    const b = await pvShot(j.blob, j.kind === "video");
-    const r = await pvAssets.upload(b, { type: "image/jpeg" });
-    if (!PVID.test(String(r?.id))) return;
-    PV[j.id] = r.id;
-    await pvDb.doc("vorschau/" + j.id).set({ a: r.id, k: j.kind, at: Date.now() });
+    if (pvStop || !j.blob || (PV[j.id] && PVG[j.id])) return;
+    const vid = j.kind === "video"; let a = PV[j.id] || "", g = PVG[j.id] || "";
+    if (!a) { const r = await pvAssets.upload(await pvShot(j.blob, vid), { type: "image/jpeg" }); if (!PVID.test(String(r?.id))) return; a = r.id; PV[j.id] = a; }
+    if (!g) { const r = await pvAssets.upload(await pvShot(j.blob, vid, 1280, .85), { type: "image/jpeg" }); if (PVID.test(String(r?.id))) { g = r.id; PVG[j.id] = g; } }
+    const at = PVAT[j.id] || Date.now();
+    await pvDb.doc("vorschau/" + j.id).set(g ? { a, k: j.kind, at, g, gs: 1280 } : { a, k: j.kind, at });
   } catch (e) { if (e?.code === "quota_or_state" || e?.code === "quota_exceeded" || e?.code === "not_granted") pvStop = true; }
   finally { pvBusy.delete(j.id); }
 };
 const pvQueue = j => {
-  if (!local || !pvDb || !pvAssets || !pvReady || pvStop || j.status !== "done" || !UUID.test(String(j.id)) || PV[j.id] || pvBusy.has(j.id)) return;
+  if (!local || !pvDb || !pvAssets || !pvReady || pvStop || j.status !== "done" || !UUID.test(String(j.id)) || (PV[j.id] && PVG[j.id]) || pvBusy.has(j.id)) return;
   pvBusy.add(j.id); pvLane = pvLane.then(() => pvMake(j));
 };
-const pvFill = () => { if (!local || !pvAssets || !pvReady || pvStop) return; for (const j of S.jobs) if (j.status === "done" && !PV[j.id]) { if (j.blob) pvQueue(j); else loadMedia(j, false); } };
+const pvFill = () => { if (!local || !pvAssets || !pvReady || pvStop) return; let n = 0; for (const j of S.jobs) if (j.status === "done" && (!PV[j.id] || !PVG[j.id])) { if (j.blob) pvQueue(j); else if (!PV[j.id] || n++ < 24) loadMedia(j, false); } };
 /* Aufräumen: Vorschaukopien, die älter als 30 Tage sind, löscht die installierte App einmal pro Start. Die Originale bleiben bei Higgsfield und auf dem Computer im Ordner Bilder, Higgsi. */
 let pvCleaned = false;
 const pvClean = async docs => {
@@ -1227,6 +1230,7 @@ const pvClean = async docs => {
     if (!at || at >= limit) continue;
     try {
       if (typeof x.a === "string" && PVID.test(x.a)) await pvAssets.delete(x.a);
+      if (typeof x.g === "string" && PVID.test(x.g)) await pvAssets.delete(x.g).catch(() => {});
       await pvDb.doc("vorschau/" + d.id).delete();
       delete PV[d.id];
     } catch (e) { if (e?.code !== "store_unavailable" && e?.code !== "unavailable") break; }
@@ -1237,7 +1241,9 @@ const pvWatch = () => {
   try {
     pvDb.collection("vorschau").onSnapshot(s => {
       let changed = false;
-      for (const d of s.docs) { const a = d.data()?.a; if (UUID.test(d.id) && typeof a === "string" && PVID.test(a) && PV[d.id] !== a) { PV[d.id] = a; changed = true; } }
+      for (const d of s.docs) { const x = d.data() || {}, a = x.a; if (!UUID.test(d.id)) continue; if (+x.at > 0) PVAT[d.id] = +x.at;
+        if (typeof a === "string" && PVID.test(a) && PV[d.id] !== a) { PV[d.id] = a; changed = true; }
+        if (typeof x.g === "string" && PVID.test(x.g) && PVG[d.id] !== x.g) { PVG[d.id] = x.g; changed = true; } }
       if (!s.metadata?.fromCache) pvReady = true;
       if (Object.keys(PV).length && H.comp !== "ok") { H.comp = "ok"; drawHelp(); }
       if (pvReady && local && pvAssets && !pvCleaned) pvClean(s.docs.slice());
@@ -1381,7 +1387,7 @@ const drawJob = j => {
   else if (j.status === "running") media.append(h("div", {}, h("div", { class: "pulse" }), h("span", { class: "kind", text: "Wird erstellt" })));
   else if (j.status === "failed") media.append(h("div", {}, h("span", { class: "kind", text: "Fehlgeschlagen" }), j.error || "", h("div", {}, h("button", { class: "btn sm", text: "Entfernen", onclick: e => { e.stopPropagation(); removeJob(j); } }))));
   else if (j.loading) media.append(h("div", {}, h("div", { class: "pulse" }), "Wird geladen"));
-  else media.append(h("div", {}, h("span", { class: "kind", text: j.kind === "video" ? "Video" : "Bild" }), j.mediaErr || (local ? "" : NODESK ? "Vorschau kommt vom Computer." : "Vorschau folgt, sobald Higgsi als App Zugriff hat."),
+  else media.append(h("div", {}, h("span", { class: "kind", text: j.kind === "video" ? "Video" : "Bild" }), j.mediaErr || (local ? "" : NODESK ? "Öffne Higgsi kurz am Computer, dann ist das Bild hier." : "Vorschau folgt, sobald Higgsi als App Zugriff hat."),
     !local && j.url && j.status === "done" ? h("div", {}, h("a", { class: "btn sm", href: j.url, target: "_blank", rel: "noopener", text: "Öffnen", onclick: e => e.stopPropagation() })) : null));
   media.append(h("span", { class: "badge" + (j.kind === "video" ? " vid" : ""), text: j.kind === "video" ? "Video" : "Bild" }));
   if ((j.eblob && !j.showOrig) || (!local && !j.showOrig && ED[j.id] && ED[j.id].state !== "failed")) media.append(h("span", { class: "edtag" + (j.kind === "video" ? " vid" : ""), text: "Bearbeitet" }));
@@ -1623,7 +1629,7 @@ const edStage = () => {
   const wrap = h("div", { class: "edwrap" }, canvas);
   if (E.far) {
     const img = new Image(); img.onload = () => { if (!E || E.canvas !== canvas) return; E.src = img; E.w = img.naturalWidth; E.h = img.naturalHeight; edFit(); };
-    img.onerror = () => { if (E?.canvas === canvas) { E.msg = "Die Vorschau ließ sich nicht laden. Schließ das Bild und öffne es noch einmal."; drawView(true); } }; img.src = pvOf(j);
+    img.onerror = () => { if (E?.canvas === canvas) { E.msg = "Die Vorschau ließ sich nicht laden. Schließ das Bild und öffne es noch einmal."; drawView(true); } }; img.src = sharpOf(j) || pvOf(j);
     if (j.kind === "video") wrap.append(h("p", { class: "hint edstill", text: "Standbild. Dein Look gilt für das ganze Video." }));
   } else if (j.kind === "video") {
     const vid = h("video", { src: j.blob, loop: true, playsinline: true, preload: "auto" }); E.vid = vid;
@@ -1676,7 +1682,7 @@ const edPanel = () => {
       h("button", { class: "btn", text: "Fertig", disabled: !!E.busy, onclick: () => { stopEdit(); stageKey = ""; drawView(); } })));
   E.ui = { prog, msg, saveBtn };
   return [h("h2", { text: j.kind === "video" ? "Video bearbeiten" : "Bild bearbeiten" }), h("h1", { text: M(j.model)?.name || "Bearbeiten" }), acts, ...rows,
-    h("p", { class: "hint edfoot", text: E.far ? "Du stellst den Look an der Vorschau ein. Die volle Auflösung rechnet Higgsi auf deinem Computer, das Original bleibt unverändert." : "Doppelklick auf einen Regler setzt ihn zurück. Das Original bleibt unverändert." })];
+    h("p", { class: "hint edfoot", text: E.far ? "Du stellst den Look an der Vorschau ein. Das Bild in voller Größe rechnet Higgsi am Computer, das Original bleibt unverändert." : "Doppelklick auf einen Regler setzt ihn zurück. Das Original bleibt unverändert." })];
 };
 const edReveal = async (p, btn) => {
   try { if (PLATFORM === "darwin") await run("open", ["-R", p]); else await desk.shell.showItemInFolder(nat(p)); }
@@ -1801,7 +1807,7 @@ const edSend = async () => {
     await pvDb.doc("bearbeitet/" + j.id).set(doc);
     ED[j.id] = doc; j.showOrig = false;
     if (a && typeof old === "string" && old !== a && PVID.test(old)) pvAssets.delete(old).catch(() => {});
-    if (E === mine) { E.busy = null; E.msg = "Gespeichert. Die volle Auflösung legt Higgsi an, sobald es auf deinem Computer offen ist."; }
+    if (E === mine) { E.busy = null; E.msg = "Gespeichert. Öffne Higgsi kurz am Computer, dann liegt das Bild dort in voller Größe."; }
     save(); drawJob(j);
   } catch (err) {
     if (a) pvAssets?.delete(a).catch(() => {});
@@ -1821,7 +1827,7 @@ const drawView = force => {
   const j = view; if (!j) return;
   const ed = edit === j && E;
   $("view").classList.toggle("editing", !!ed);
-  const far = !local ? (edPvOf(j) || pvOf(j)) : "";
+  const far = !local ? (edPvOf(j) || sharpOf(j) || pvOf(j)) : "";
   const m = M(j.model), key = [j.id, j.blob || "", ed ? "" : shown(j) || "", far, j.status, !!j.loading, j.mediaErr || "", ed ? "edit" : ""].join("|");
   if (ed) {
     const fresh = key !== stageKey;
@@ -1837,7 +1843,7 @@ const drawView = force => {
     else if (j.blob) st.replaceChildren(h("img", { src: shown(j), alt: "" }));
     else if (far) st.replaceChildren(h("div", { class: "pvwrap" }, h("img", { src: far, alt: "" }), j.kind === "video" ? h("p", { class: "hint", text: "Standbild. Das Video spielst du mit Öffnen ab." }) : null));
     else st.replaceChildren(h("div", { class: "vwait" }, j.status === "running" || j.loading ? h("div", { class: "pulse" }) : null,
-      h("p", { text: j.status === "running" ? "Wird noch erstellt" : j.status === "failed" ? "Fehlgeschlagen. " + (j.error || "") : j.loading ? "Wird geladen" : j.mediaErr || (local ? "Keine Vorschau vorhanden." : (NODESK ? "Für dieses Ergebnis gibt es hier noch kein Vorschaubild. Es erscheint, sobald Higgsi auf deinem Computer offen ist. Mit Öffnen siehst du es schon jetzt." : "Hier fehlt noch das Vorschaubild. Es erscheint, sobald Higgsi als App Zugriff auf deinen Mac hat. Mit Öffnen siehst du es schon jetzt.")) }),
+      h("p", { text: j.status === "running" ? "Wird noch erstellt" : j.status === "failed" ? "Fehlgeschlagen. " + (j.error || "") : j.loading ? "Wird geladen" : j.mediaErr || (local ? "Keine Vorschau vorhanden." : (NODESK ? "Öffne Higgsi kurz am Computer, dann ist das Bild hier. Mit Öffnen siehst du es schon jetzt." : "Hier fehlt noch das Vorschaubild. Es erscheint, sobald Higgsi als App Zugriff auf deinen Mac hat. Mit Öffnen siehst du es schon jetzt.")) }),
       !local && j.url && j.status === "done" ? h("a", { class: "btn go", href: j.url, target: "_blank", rel: "noopener", text: "Öffnen" }) : null));
   }
   const row = (k, v) => v ? h("div", { class: "vrow" }, h("span", { text: k }), h("b", { text: String(v) })) : null;
@@ -1846,8 +1852,8 @@ const drawView = force => {
   if (canEdit(j)) acts.append(h("button", { class: "btn", text: "Bearbeiten", title: "Taste E", onclick: () => startEdit(j) }));
   const ex = !local ? ED[j.id] : null;
   if (ex && edPvOf({ id: j.id })) acts.append(h("button", { class: "btn", text: j.showOrig ? "Bearbeitete Fassung zeigen" : "Original zeigen", onclick: () => { j.showOrig = !j.showOrig; drawJob(j); drawView(); } }));
-  const edNote = ex ? h("p", { class: "hint ednote" + (ex.state === "failed" ? " bad" : ""), text: ex.state === "done" ? "Bearbeitet. Die Fassung in voller Auflösung liegt auf deinem Computer im Ordner Bilder, Higgsi."
-    : ex.state === "failed" ? "Die Bearbeitung hat auf deinem Computer nicht geklappt: " + (ex.msg || "unbekannter Fehler") : "Bearbeitung gespeichert. Die volle Auflösung legt Higgsi an, sobald es auf deinem Computer offen ist." }) : null;
+  const edNote = ex ? h("p", { class: "hint ednote" + (ex.state === "failed" ? " bad" : ""), text: ex.state === "done" ? "Bearbeitet. Das Bild in voller Größe liegt auf deinem Computer, im Ordner Higgsi in deinem Ordner Bilder."
+    : ex.state === "failed" ? "Die Bearbeitung hat am Computer nicht geklappt: " + (ex.msg || "unbekannter Fehler") : "Bearbeitung gespeichert. Öffne Higgsi kurz am Computer, dann liegt das Bild dort in voller Größe." }) : null;
   if (local && j.eblob) acts.append(h("button", { class: "btn", text: j.showOrig ? "Bearbeitete Fassung zeigen" : "Original zeigen", onclick: () => { j.showOrig = !j.showOrig; drawJob(j); drawView(); } }),
     h("button", { class: "btn", text: "Bearbeitete Fassung im Finder zeigen", onclick: e => edReveal(j.epath, e.target) }));
   if (local && j.blob) acts.append(h("button", { class: "btn", text: "Im Finder zeigen", onclick: e => reveal(j, e.target) }));
@@ -2052,7 +2058,7 @@ const start = async () => {
   if (desk?.os) { PLATFORM = await desk.os.platform().catch(() => ""); drawCompose(true); }
   if (desk?.fs) desk.app?.dock?.setIcon(drawIcon()).catch(() => {});
   await recheck();
-  if (S.helpOff && (H.acc === "prompt" || H.acc === "denied")) note("Damit Bilder und Videos direkt hier angezeigt und im Ordner Bilder, Higgsi gespeichert werden, braucht die App Zugriff auf deinen Mac.", "Zugriff erlauben", async () => {
+  if (S.helpOff && (H.acc === "prompt" || H.acc === "denied")) note("Damit Bilder und Videos direkt hier angezeigt und im Ordner Higgsi in deinem Ordner Bilder gespeichert werden, braucht die App Zugriff auf deinen Mac.", "Zugriff erlauben", async () => {
     await askAccess(); if (H.acc === "granted") note("");
   });
   $("install").onclick = () => desk.install.request().then(recheck, () => {});

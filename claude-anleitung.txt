@@ -15,14 +15,15 @@ Grenzen (bitte genau einhalten):
 
 Feste Werte:
 - Datei:       https://calvinhollywood.github.io/higgsi/higgsi.html
-- SHA-256:     3e2e81841ec63945bf5ed2a5469095ed2c45acaaeb833664529f4bd2ab9ac8dd
-- Größe:       2055487 Bytes (rund 2 MB; eine Zeile darin ist fast 2 MB lang, Datei NICHT komplett lesen)
+- SHA-256:     327814529ce25334d94bead961b847a4ba96c713189a615152146cdf19da5435
+- Größe:       2056429 Bytes (rund 2 MB; eine Zeile darin ist fast 2 MB lang, Datei NICHT komplett lesen)
 - Titel:       Higgsi
 - Symbol:      Image
 
 Bekannte Higgsi-Fassungen (für die Frage in Schritt 4b; SHA-256 und Größe in Bytes):
-- 3e2e81841ec63945bf5ed2a5469095ed2c45acaaeb833664529f4bd2ab9ac8dd   2055487
-- a64c0ddfea5ad2684fb6b30840cc096dc6b6de99567a0bb5b61cc990d8cf48c9   2055336   (aktuell)
+- 327814529ce25334d94bead961b847a4ba96c713189a615152146cdf19da5435   2056429   (aktuell, Kennung 2026-11-29)
+- 3e2e81841ec63945bf5ed2a5469095ed2c45acaaeb833664529f4bd2ab9ac8dd   2055487   (Kennung 2026-11-28)
+- a64c0ddfea5ad2684fb6b30840cc096dc6b6de99567a0bb5b61cc990d8cf48c9   2055336
 - 9bf4a4743a30374fd5a904dae8cc7df4d4c43c17c2e169913c0dcdb308d894a2   2055372
 - d8aca79f3d0bf49a1fb8c26c3510d818282fb16ccf815de05a93b7eaa33afcc8   2055009
 - 216d3430644a1df66b3db31a61f8e15161e3f4c532fc7051488437cae8c01407   2031583
@@ -145,10 +146,12 @@ Nach einer NEUANLAGE ungefähr so (Link einsetzen):
   Öffne den Link. Higgsi zeigt dir oben eine kurze Liste mit drei Punkten: als App installieren,
   Higgsfield verbinden, Zugriff auf deinen Computer erlauben. Geh sie der Reihe nach durch.
   Immer wenn Claude dabei etwas fragt, wähle "Erlauben".
-  Deine Bilder und Videos landen danach im Ordner Bilder, Higgsi.
-  Am Handy: Öffne die Claude-App, tipp im Menü auf Artefakte und dann auf Higgsi. Öffne Higgsi ab und zu
-  auch am Computer, dann kommen dort Vorschaubilder, Bearbeitungen und neue Personen vom Handy an.
-  Für ein Update fügst du denselben Satz von der Higgsi-Seite noch einmal bei mir ein.
+  Deine Bilder und Videos landen danach im Ordner Higgsi in deinem Ordner Bilder.
+  Am Handy: Öffne die Claude-App mit demselben Konto, tipp auf Artefakte und dann auf Higgsi.
+  Deine Bilder erscheinen am Handy, sobald Higgsi einmal am Computer offen war. Öffne es dort am besten
+  einmal am Tag, dann kommen auch Bearbeitungen und neue Personen vom Handy an.
+  Fügst du den Satz von der Higgsi-Seite später noch einmal bei mir ein, bekommst du die neueste Fassung.
+  Eigene Änderungen werden dabei ersetzt.
   Wenn du etwas an Higgsi anders haben willst, sag es mir, dann baue ich es dir um.
 
 Nach einem UPDATE nur kurz (Link einsetzen):
