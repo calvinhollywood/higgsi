@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Wer Higgsi umbaut: content unten auf "angepasst" setzen, damit ein Update vorher nachfragt. -->
-<meta name="higgsi-fassung" content="2026-11-29">
+<meta name="higgsi-fassung" content="2026-11-30">
 <title>Higgsi</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <style>
@@ -589,7 +589,7 @@ try {
 for (const m of MODELS) S.set[m.id] = clean(m, S.set[m.id]);
 const save = () => { try {
   localStorage.setItem(KEY, JSON.stringify({ kind: S.kind, model: S.model, set: S.set, prompt: S.prompt,
-    hidden: S.hidden.slice(-300), chatOpen: S.chatOpen, helpOff: S.helpOff, tile: S.tile, jobs: S.jobs.slice(0, 60).map(({ el, blob, eblob, epath, showOrig, loading, queued, ...j }) => j), chat: S.chat.slice(-30),
+    hidden: S.hidden.slice(-300), chatOpen: S.chatOpen, helpOff: S.helpOff, tile: S.tile, jobs: S.jobs.slice(0, 60).map(({ el, blob, eblob, epath, showOrig, loading, queued, vis, ...j }) => j), chat: S.chat.slice(-30),
     edits: Object.fromEntries(Object.entries(S.edits).filter(([, e]) => e && (!edIdentity(e) || e.saved?.length)).slice(-200)) }));
 } catch (e) {} try { syChatSoon(); } catch (e) {} };
 
@@ -1366,7 +1366,7 @@ const hwWatch = () => {
 };
 
 /* Galerie */
-const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const j = S.jobs.find(x => x.id === e.target.dataset.id); if (j) loadMedia(j, false); } }, { root: $("grid"), rootMargin: "300px" });
+const io = new IntersectionObserver(es => { for (const e of es) { const j = S.jobs.find(x => x.id === e.target.dataset.id); if (!j) continue; j.vis = e.isIntersecting; if (e.isIntersecting) loadMedia(j, false); } }, { root: $("grid"), rootMargin: "300px" });
 const since = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const detailOf = j => [j.set?.aspect_ratio, j.set?.resolution, j.set?.duration ? j.set.duration + " s" : null, j.set?.quality].filter(Boolean).join(" · ");
 const costOf = j => j.cost != null ? fmt(j.cost) + " Credits" : j.est != null ? "ca. " + fmt(j.est) + " Credits" : "";
@@ -1387,7 +1387,7 @@ const drawJob = j => {
   else if (j.status === "running") media.append(h("div", {}, h("div", { class: "pulse" }), h("span", { class: "kind", text: "Wird erstellt" })));
   else if (j.status === "failed") media.append(h("div", {}, h("span", { class: "kind", text: "Fehlgeschlagen" }), j.error || "", h("div", {}, h("button", { class: "btn sm", text: "Entfernen", onclick: e => { e.stopPropagation(); removeJob(j); } }))));
   else if (j.loading) media.append(h("div", {}, h("div", { class: "pulse" }), "Wird geladen"));
-  else media.append(h("div", {}, h("span", { class: "kind", text: j.kind === "video" ? "Video" : "Bild" }), j.mediaErr || (local ? "" : NODESK ? "Öffne Higgsi kurz am Computer, dann ist das Bild hier." : "Vorschau folgt, sobald Higgsi als App Zugriff hat."),
+  else media.append(h("div", {}, h("span", { class: "kind", text: j.kind === "video" ? "Video" : "Bild" }), j.mediaErr || (local ? (j.status !== "done" ? "Status unbekannt. Klick auf Aktualisieren." : !j.url ? "Keine Datei gefunden. Klick auf Aktualisieren." : "Wird geladen") : NODESK ? "Öffne Higgsi kurz am Computer, dann ist das Bild hier." : "Vorschau folgt, sobald Higgsi als App Zugriff hat."),
     !local && j.url && j.status === "done" ? h("div", {}, h("a", { class: "btn sm", href: j.url, target: "_blank", rel: "noopener", text: "Öffnen", onclick: e => e.stopPropagation() })) : null));
   media.append(h("span", { class: "badge" + (j.kind === "video" ? " vid" : ""), text: j.kind === "video" ? "Video" : "Bild" }));
   if ((j.eblob && !j.showOrig) || (!local && !j.showOrig && ED[j.id] && ED[j.id].state !== "failed")) media.append(h("span", { class: "edtag" + (j.kind === "video" ? " vid" : ""), text: "Bearbeitet" }));
@@ -1396,6 +1396,8 @@ const drawJob = j => {
   j.el.replaceChildren(media);
   if (view === j) drawView();
   if (first) placeJobs();
+  /* Sicherheitsnetz: sichtbare Kachel ohne Bild stößt das Laden selbst an */
+  if (local && j.vis && j.status === "done" && j.url && !j.blob && !j.loading && !j.queued && !j.mediaErr) setTimeout(() => loadMedia(j, false), 0);
 };
 
 const removeJob = j => {
@@ -2036,6 +2038,7 @@ const enableLocal = async () => {
   DIR = HOME.replace(/[\\/]$/, "") + "/Pictures/Higgsi"; local = true; if (!PLATFORM) PLATFORM = await desk.os.platform().catch(() => ""); await loadProfile();
   drawRefs(); for (const j of S.jobs) drawJob(j);
   for (const j of S.jobs.slice(0, 12)) loadMedia(j, false);
+  for (const j of S.jobs) if (j.el) { io.unobserve(j.el); io.observe(j.el); }   /* Kacheln melden sich neu an: sichtbare laden jetzt, auch die nach den ersten zwölf */
   pvFill(); syRefresh(); syBeat(); hwWork();
   return true;
 };

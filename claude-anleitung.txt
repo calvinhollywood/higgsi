@@ -15,13 +15,14 @@ Grenzen (bitte genau einhalten):
 
 Feste Werte:
 - Datei:       https://calvinhollywood.github.io/higgsi/higgsi.html
-- SHA-256:     327814529ce25334d94bead961b847a4ba96c713189a615152146cdf19da5435
-- Größe:       2056429 Bytes (rund 2 MB; eine Zeile darin ist fast 2 MB lang, Datei NICHT komplett lesen)
+- SHA-256:     df3ba607fb5753cd28dfb1ee9fd03e210483c19175461263acb692cbce65029e
+- Größe:       2057012 Bytes (rund 2 MB; eine Zeile darin ist fast 2 MB lang, Datei NICHT komplett lesen)
 - Titel:       Higgsi
 - Symbol:      Image
 
 Bekannte Higgsi-Fassungen (für die Frage in Schritt 4b; SHA-256 und Größe in Bytes):
-- 327814529ce25334d94bead961b847a4ba96c713189a615152146cdf19da5435   2056429   (aktuell, Kennung 2026-11-29)
+- df3ba607fb5753cd28dfb1ee9fd03e210483c19175461263acb692cbce65029e   2057012   (aktuell, Kennung 2026-11-30)
+- 327814529ce25334d94bead961b847a4ba96c713189a615152146cdf19da5435   2056429   (Kennung 2026-11-29)
 - 3e2e81841ec63945bf5ed2a5469095ed2c45acaaeb833664529f4bd2ab9ac8dd   2055487   (Kennung 2026-11-28)
 - a64c0ddfea5ad2684fb6b30840cc096dc6b6de99567a0bb5b61cc990d8cf48c9   2055336
 - 9bf4a4743a30374fd5a904dae8cc7df4d4c43c17c2e169913c0dcdb308d894a2   2055372
