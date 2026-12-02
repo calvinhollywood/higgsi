@@ -150,6 +150,7 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
 .install{max-width:980px;margin:0 auto}
 .step{display:grid;grid-template-columns:56px 1fr;gap:22px;align-items:start;padding:30px 0;border-top:1px solid var(--rule)}
 .step:first-of-type{border-top:none;padding-top:0}
+.step{scroll-margin-top:84px}
 .step-n{width:56px;height:56px;border-radius:16px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--gold-ink);display:grid;place-items:center;font-family:var(--serif);font-size:28px}
 .step h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.6vw,30px);margin:8px 0 10px}
 .step p{color:var(--dim);margin:0 0 12px}
@@ -235,6 +236,22 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
 .models p{color:var(--dim);max-width:52ch;margin:0 auto}
 @media(max-width:560px){.need{flex-direction:column;gap:8px}.need-f{flex-basis:auto}}
 .hint.merk{border-color:var(--gold-line);color:var(--txt);font-size:17px;text-align:center}
+/* Vorsicht-Kasten */
+.warn{--warn:#FF6A4D;border:2px solid var(--warn);border-radius:16px;background:linear-gradient(135deg,rgba(255,106,77,.20),rgba(255,106,77,.06));padding:20px 22px 18px;margin:14px 0 6px;box-shadow:0 0 50px -18px rgba(255,106,77,.55)}
+.warn-h{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:500;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:#FF8E76;margin-bottom:10px}
+.warn-h svg{flex:none}
+.warn p,.step .warn p{color:var(--txt);margin:0 0 12px}
+.warn p.big{font-size:19px;font-weight:700;line-height:1.4}
+.warn ol{margin:0 0 14px;padding-left:24px;display:grid;gap:8px;color:var(--txt);font-size:16px}
+.warn ol b{font-weight:700}
+.warn .cmd{margin:8px 0 2px;border-color:var(--warn);box-shadow:none}
+.warn .no{border-top:1px solid rgba(255,106,77,.45);padding-top:12px;font-weight:700}
+.warn p:last-child{margin-bottom:0}
+.warn.mini{padding:14px 16px 12px;margin:12px 0 2px}
+.warn.mini .warn-h{font-size:14px;margin-bottom:6px}
+.warn.mini p{font-size:15.5px;margin:0}
+.warn a{color:#FFB3A3;text-decoration:underline}
+.list li .warn strong{display:inline;font-size:inherit;margin:0}
 </style>
 </head>
 <body id="top">
@@ -300,14 +317,12 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
     </div>
     <ul class="list">
       <li><strong>Ein Claude-Abo ab Pro</strong>Pro, Max, Ultra, Team oder Enterprise. Mit dem kostenlosen Konto geht es nicht. Bei Team und Enterprise kann deine Firma Connectoren in Artefakten abschalten. Frag dann dort nach.</li>
-      <li><strong>Ein Higgsfield-Konto</strong>Dort entstehen deine Bilder und Videos. Bezahlt wird bei Higgsfield mit Credits.</li>
-      <li><strong>Higgsfield in Claude verbunden</strong>Das läuft über einen Connector. Das ist eine Verbindung, über die Claude ein anderes Programm nutzen darf. So richtest du ihn ein:
-        <ol class="mini">
-          <li>Öffne in Claude die <b>Einstellungen</b>.</li>
-          <li>Öffne <b>Connectors</b> (bei manchen heißt es Konnektoren), such nach <b>Higgsfield</b> und füge es hinzu.</li>
-          <li>Melde dich einmal bei Higgsfield an. Fertig.</li>
-        </ol>
-        Steht Higgsfield nicht in der Liste, frag in der Community.
+      <li><strong>Ein Higgsfield-Abo</strong>Dort entstehen deine Bilder und Videos. Für die Verbindung mit Claude verlangt Higgsfield ein bezahltes Abo. Jedes Bild und jedes Video kostet dort Credits.</li>
+      <li><strong>Higgsfield in Claude verbunden</strong>Das läuft über einen Connector. Das ist eine Verbindung, über die Claude ein anderes Programm nutzen darf. Du richtest ihn in Schritt 1 ein.
+        <div class="warn mini" role="note">
+          <div class="warn-h"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Vorsicht</div>
+          <p>Verbinde Higgsfield genau auf dem Weg aus <a href="#higgsfield">Schritt 1</a>, sonst funktioniert Higgsi nicht. Nimm nicht den Eintrag „Higgsfield AI“ aus der Liste in Claude. Der kann keine Bilder erstellen.</p>
+        </div>
       </li>
       <li><strong>Die Claude-App am Computer</strong>Für Mac oder Windows. Du bekommst sie unter <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a>. Im Browser geht die Einrichtung nicht.</li>
     </ul>
@@ -319,12 +334,39 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
   <div class="wrap">
     <div class="head center">
       <span class="eyebrow">So richtest du Higgsi ein</span>
-      <h2>Fünf Schritte, <em>ein Satz.</em></h2>
-      <p class="lede">Deine eigene Claude legt dir Higgsi an. Du kopierst nur einen Satz.</p>
+      <h2>Sechs Schritte, <em>ein Satz.</em></h2>
+      <p class="lede">Erst verbindest du Higgsfield mit Claude. Dann legt dir deine eigene Claude Higgsi an. Du kopierst nur einen Satz.</p>
     </div>
     <div class="install">
-      <div class="step">
+      <div class="step" id="higgsfield">
         <div class="step-n">1</div>
+        <div>
+          <h3>Higgsfield mit Claude verbinden</h3>
+          <p>Das machst du einmal. Danach kann Higgsi für dich Bilder und Videos erstellen.</p>
+          <div class="warn" role="note">
+            <div class="warn-h"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Vorsicht</div>
+            <p class="big">Verbinde Higgsfield genau auf diesem Weg mit deinem Claude, sonst funktioniert Higgsi nicht.</p>
+            <ol>
+              <li>Öffne Claude am Computer. Klick links auf <b>Anpassen</b> und dann auf <b>Connectors</b>. Bei manchen heißt es Connectoren oder Konnektoren. Du findest sie auch in den Einstellungen.</li>
+              <li>Klick auf <b>+ Hinzufügen</b> und dann auf <b>Benutzerdefinierten Connector hinzufügen</b>. Auf Englisch heißt das Add custom connector.</li>
+              <li>Trag als Name <b>Higgsfield</b> ein. Schreib es genau so.</li>
+              <li>Kopier diese Adresse und füg sie in das Feld für die Adresse (URL) ein:
+                <div class="cmd">
+                  <code id="mcpadresse">https://mcp.higgsfield.ai/mcp</code>
+                  <button class="copy" data-copy="mcpadresse">Kopieren</button>
+                </div>
+              </li>
+              <li>Bestätige, bis der Connector hinzugefügt ist. Klick dann auf <b>Verbinden</b>.</li>
+              <li>Es öffnet sich ein Fenster von Higgsfield. Melde dich dort an und erlaube den Zugriff.</li>
+            </ol>
+            <p class="no">Nimm nicht den Eintrag „Higgsfield AI“ aus der Liste in Claude. Der kann keine Bilder erstellen. Hast du ihn schon verbunden, entferne ihn oder schalte ihn aus.</p>
+          </div>
+          <p><strong>So prüfst du es:</strong> Öffne in Claude einen neuen Chat und frag: „Wie hoch ist mein Higgsfield-Guthaben?“ Nennt Claude dir dein Guthaben, steht die Verbindung.</p>
+          <p>Higgsfield verlangt dafür ein bezahltes Abo. Jedes Bild und jedes Video kostet dort Credits.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
         <div>
           <h3>Claude am Computer öffnen</h3>
           <p>Öffne die Claude-App am Computer und klick oben auf <strong>Code</strong>. Claude fragt nach einem Ordner. Wähl deinen Schreibtisch.</p>
@@ -332,7 +374,7 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
         </div>
       </div>
       <div class="step">
-        <div class="step-n">2</div>
+        <div class="step-n">3</div>
         <div>
           <h3>Diesen Satz einfügen</h3>
           <p>Kopier den Satz, füg ihn ins Eingabefeld ein und drück Enter.</p>
@@ -343,26 +385,26 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
         </div>
       </div>
       <div class="step">
-        <div class="step-n">3</div>
+        <div class="step-n">4</div>
         <div>
           <h3>Erlauben wählen</h3>
           <p>Claude fragt zwischendurch, ob es etwas tun darf, zum Beispiel eine Datei laden. Das ist normal. Wähl <strong>Erlauben</strong>.</p>
         </div>
       </div>
       <div class="step">
-        <div class="step-n">4</div>
+        <div class="step-n">5</div>
         <div>
           <h3>Link öffnen</h3>
           <p>Am Ende gibt dir Claude einen Link zu deinem Higgsi. Öffne ihn.</p>
         </div>
       </div>
       <div class="step">
-        <div class="step-n">5</div>
+        <div class="step-n">6</div>
         <div>
           <h3>Drei Punkte abhaken</h3>
           <p>Higgsi zeigt dir drei Punkte. Geh sie der Reihe nach durch.</p>
           <p><strong>Als App installieren:</strong> Higgsi bekommt ein eigenes Symbol, wie ein Programm.</p>
-          <p><strong>Higgsfield verbinden:</strong> Higgsi prüft, ob die Verbindung steht.</p>
+          <p><strong>Higgsfield verbinden:</strong> Higgsi prüft, ob die Verbindung aus Schritt 1 steht.</p>
           <p><strong>Zugriff erlauben:</strong> Higgsi darf deine Bilder in seinem eigenen Ordner speichern.</p>
         </div>
       </div>
@@ -449,8 +491,16 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
       <button class="copy" data-copy="satz2">Kopieren</button>
     </div>
     <ul class="list">
+      <li><strong>Higgsi zeigt eine Meldung mit „Unrecognized keys“ oder kann keine Bilder erstellen.</strong>Dann ist Higgsi mit der falschen Higgsfield-Verbindung verbunden. Das ist der Eintrag „Higgsfield AI“ aus der Liste in Claude. Der kann keine Bilder erstellen. So behebst du es:
+        <ol class="mini">
+          <li>Öffne in Claude <b>Anpassen</b> und dann <b>Connectors</b>.</li>
+          <li>Entferne den Eintrag <b>Higgsfield AI</b> oder schalte ihn aus.</li>
+          <li>Verbinde Higgsfield so, wie es oben in <a href="#higgsfield">Schritt 1</a> steht.</li>
+          <li>Füg den Satz aus Schritt 3 noch einmal in Claude ein. Dann nutzt Higgsi die richtige Verbindung.</li>
+        </ol>
+      </li>
       <li><strong>Am Handy fehlen Bilder.</strong>Öffne Higgsi kurz am Computer, dann sind sie am Handy da. Mit „Öffnen“ siehst du jedes Bild sofort.</li>
-      <li><strong>Higgsi sagt „Higgsfield ist nicht verbunden“.</strong>Füge in Claude unter Einstellungen, Connectors Higgsfield hinzu, melde dich dort an und klick in Higgsi auf „Nochmal prüfen“.</li>
+      <li><strong>Higgsi sagt „Higgsfield ist nicht verbunden“.</strong>Verbinde Higgsfield so, wie es oben in <a href="#higgsfield">Schritt 1</a> steht. Klick danach in Higgsi auf „Nochmal prüfen“.</li>
       <li><strong>Claude fragt nach einer Erlaubnis.</strong>Das ist normal. Wähl Erlauben. Bleibt die Galerie am Computer leer, klick in Higgsi auf „Zugriff erlauben“.</li>
       <li><strong>Eine Person sieht im Bild anders aus.</strong>Nimm 1 bis 3 klare, helle Fotos, auf denen nur diese Person gut zu sehen ist. Wähle sie vor dem Erstellen beim @-Zeichen aus.</li>
       <li><strong>Die Credits sind leer.</strong>Dein Guthaben steht oben in Higgsi. Neue Credits bekommst du bei Higgsfield.</li>
@@ -549,7 +599,7 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
         <p>Higgsi wird unentgeltlich und ohne Gewähr bereitgestellt. Eine Haftung für Schäden, die aus der Nutzung entstehen, ist ausgeschlossen, soweit gesetzlich zulässig.</p>
         <h4>Verbraucherstreitbeilegung / Universalschlichtungsstelle</h4>
         <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
-        <hr><p class="muted">Stand: November 2026</p>
+        <hr><p class="muted">Stand: Dezember 2026</p>
       </div>
 
       <div class="legal-doc" data-doc="datenschutz">
@@ -585,7 +635,7 @@ section.alt{background:linear-gradient(180deg,transparent,rgba(217,180,95,.025) 
         <p><strong>Zuständige Aufsichtsbehörde:</strong><br>Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg<br>Lautenschlagerstraße 20<br>70173 Stuttgart<br><a href="https://www.baden-wuerttemberg.datenschutz.de" target="_blank" rel="noopener">www.baden-wuerttemberg.datenschutz.de</a></p>
         <h4>10. Aktualität und Änderung</h4>
         <p>Durch die Weiterentwicklung dieser Website oder aufgrund geänderter gesetzlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern.</p>
-        <hr><p class="muted">Stand: November 2026</p>
+        <hr><p class="muted">Stand: Dezember 2026</p>
       </div>
     </div>
   </div>

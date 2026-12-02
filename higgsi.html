@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Wer Higgsi umbaut: content unten auf "angepasst" setzen, damit ein Update vorher nachfragt. -->
-<meta name="higgsi-fassung" content="2026-11-30">
+<meta name="higgsi-fassung" content="2026-12-02">
 <title>Higgsi</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications"]}</script>
 <style>
@@ -415,6 +415,15 @@ body{background:radial-gradient(900px 520px at 50% -180px,rgba(209,254,23,.07),t
 .hstep .btn{margin-top:2px}
 @media(max-width:900px){.hsteps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.hhead p{display:none}}
+/* Falsche Higgsfield-Verbindung */
+.help.wrong{border-color:rgba(255,120,110,.6);background:linear-gradient(180deg,#2a1d1b,#18171a)}
+.wrong h3{text-transform:none;margin:0 0 6px;font-size:17px;font-weight:650;letter-spacing:-.01em;color:#ffcfc9;line-height:1.3}
+.wrong p{margin:0 0 8px;font-size:14px;color:#d6d6da;line-height:1.45}
+.wrong ol{margin:0 0 12px;padding-left:22px;display:grid;gap:5px;font-size:14px;color:#e4e4e8;line-height:1.45}
+.wrong code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.wrong .wacts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.wrong .wacts a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.wrong small{display:block;font-size:12px;color:#9a9aa1;line-height:1.4;overflow-wrap:anywhere}
 .prow{display:flex;align-items:center;gap:4px}
 .prow .pi{flex:1}
 .pedit{flex:none;border:0;background:transparent;border-radius:9px;min-height:34px;padding:0 9px;font-size:12.5px;color:#a8a8ae}
@@ -482,7 +491,7 @@ body{background:radial-gradient(900px 520px at 50% -180px,rgba(209,254,23,.07),t
 <main>
   <section id="gallery">
     <div class="gbar"><h1>Galerie</h1><small id="gstat"></small><div class="sp"></div><label class="size" title="Kachelgröße"><span class="shape" style="width:9px;height:7px"></span><input type="range" id="tile" aria-label="Kachelgröße" min="110" max="460" step="10" value="220"><span class="shape" style="width:15px;height:11px"></span></label><div class="seg" id="filter"><button data-f="all">Alle</button><button data-f="image">Bilder</button><button data-f="video">Videos</button></div><button class="btn sm" id="reload">Aktualisieren</button></div>
-    <div class="grid" id="grid"><div class="help" id="help" hidden><div class="hhead"><h3>So legst du los</h3><p>Drei kurze Schritte, dann ist Higgsi startklar.</p><button class="btn sm" id="helpoff">Ausblenden</button></div><ol class="hsteps" id="hsteps"></ol></div><div class="empty" id="empty">Noch nichts da. Schreib unten eine Beschreibung und drück auf Erstellen.</div></div>
+    <div class="grid" id="grid"><div class="help wrong" id="wrong" role="alert" hidden></div><div class="help" id="help" hidden><div class="hhead"><h3>So legst du los</h3><p>Drei kurze Schritte, dann ist Higgsi startklar.</p><button class="btn sm" id="helpoff">Ausblenden</button></div><ol class="hsteps" id="hsteps"></ol></div><div class="empty" id="empty">Noch nichts da. Schreib unten eine Beschreibung und drück auf Erstellen.</div></div>
     <div class="dock" id="compose">
       <div class="refs" id="refs" hidden></div>
       <p class="hint" id="refhint" hidden></p>
@@ -653,7 +662,7 @@ const syInit = async () => {
 
 const ERR = {
   needs_reauth: "Higgsfield muss neu verbunden werden: in Claude unter Einstellungen, Connectors.",
-  server_not_connected: "Higgsfield ist bei diesem Konto nicht verbunden. Füge es in Claude unter Einstellungen, Connectors hinzu.",
+  server_not_connected: "Higgsfield ist bei diesem Konto nicht verbunden. Füge es in Claude bei den Connectors als eigenen Connector hinzu, mit der Adresse https://mcp.higgsfield.ai/mcp. Die Schritte stehen auf der Higgsi-Seite.",
   selection_required: "Es gibt mehrere Higgsfield-Verbindungen. Bitte wähle in Claude eine aus.",
   not_in_manifest: "Der Zugriff auf Higgsfield wurde für diese App nicht erlaubt.",
   blocked_by_policy: "Deine Organisation erlaubt diesen Higgsfield-Zugriff nicht.",
@@ -662,14 +671,45 @@ const ERR = {
   server_unavailable: "Higgsfield antwortet gerade nicht. Versuch es gleich noch einmal.",
   rate_limited: "Zu viele Anfragen. Warte kurz und versuch es noch einmal."
 };
-const say = e => ERR[e?.code] || (e?.code === "local" ? String(e.message || "") : e?.code === "tool_error" ? "Higgsfield meldet: " + String(e.message || "").slice(0, 300) : "Das hat nicht geklappt: " + String(e?.message || e || "unbekannter Fehler").slice(0, 300));
+/* Falsche Higgsfield-Verbindung: der Eintrag "Higgsfield AI" aus der Liste in Claude kennt die Werkzeuge zum Erstellen nicht.
+   Erkannt wird das an der Antwort (Werkzeug fehlt, oder die Liste der Ergebnisse lehnt unsere Angaben ab). Andere Fehler bleiben, wie sie sind. */
+const SITE = "https://calvinhollywood.github.io/higgsi/#higgsfield", MCPURL = "https://mcp.higgsfield.ai/mcp";
+let WRONG = "";
+const NOTOOL = /unknown tool|no such tool|tool[^.\n]{0,80}(not found|does not exist|not available|unavailable|not supported)|not found[^.\n]{0,40}tool|method not found/i;
+const BADARG = /unrecognized keys|invalid arguments for tool/i;
+const wrongConn = (e, tool) => {
+  if (!e || ERR[e.code] || e.code === "local") return false;
+  const m = String(e.message || "");
+  return NOTOOL.test(m) || (BADARG.test(m) && (!!WRONG || tool === "show_generations" || /show_generations/.test(m)));
+};
+const WRONGSAY = "Higgsi ist mit der falschen Higgsfield-Verbindung verbunden. Die kann keine Bilder erstellen. Die Schritte stehen oben in der Galerie.";
+const drawWrong = () => {
+  const el = $("wrong"); el.hidden = !WRONG; if (!WRONG) { el.replaceChildren(); return; }
+  el.replaceChildren(
+    h("h3", { text: "Higgsi ist mit der falschen Higgsfield-Verbindung verbunden. Die kann keine Bilder erstellen." }),
+    h("p", { text: "So behebst du es in Claude am Computer:" }),
+    h("ol", {},
+      h("li", { text: "Öffne in Claude „Anpassen“ (oder die Einstellungen) und dort „Connectors“." }),
+      h("li", { text: "Klick auf „+ Hinzufügen“, dann auf „Benutzerdefinierten Connector hinzufügen“ (Add custom connector)." }),
+      h("li", {}, "Name: ", h("code", { text: "Higgsfield" }), ". Adresse: ", h("code", { text: MCPURL }), ". Dann verbinden und bei Higgsfield anmelden."),
+      h("li", { text: "Entferne den Eintrag „Higgsfield AI“ oder schalte ihn aus. Füge danach den Einrichtungssatz von der Higgsi-Seite noch einmal in Claude ein." })),
+    h("div", { class: "wacts" },
+      h("button", { class: "btn sm", text: "Adresse kopieren", onclick: e => { const b = e.currentTarget; (navigator.clipboard ? navigator.clipboard.writeText(MCPURL) : Promise.reject()).then(() => { b.textContent = "Kopiert"; }, () => { b.textContent = "Bitte oben markieren und kopieren"; }); } }),
+      h("a", { class: "btn sm", href: SITE, target: "_blank", rel: "noopener", text: "Anleitung auf der Higgsi-Seite" }),
+      h("button", { class: "btn sm", text: "Nochmal prüfen", onclick: () => { WRONG = ""; drawWrong(); H.mcp = "?"; drawHelp(); boot(); } })),
+    h("small", { text: "Meldung von Higgsfield, falls du Claude fragst: " + WRONG }));
+};
+const setWrong = e => { const m = String(e?.message || "").slice(0, 300) || "Werkzeug fehlt"; if (WRONG && !BADARG.test(m)) return; if (WRONG === m) return; WRONG = m; note(""); drawWrong(); drawHelp(); };
+const say = e => WRONG && wrongConn(e) ? WRONGSAY : ERR[e?.code] || (e?.code === "local" ? String(e.message || "") : e?.code === "tool_error" ? "Higgsfield meldet: " + String(e.message || "").slice(0, 300) : "Das hat nicht geklappt: " + String(e?.message || e || "unbekannter Fehler").slice(0, 300));
 const note = (text, btn, fn) => {
   $("note").hidden = !text; $("notetext").textContent = mac(text || "");
   $("notebtn").hidden = !btn; if (btn) { $("notebtn").textContent = btn; $("notebtn").onclick = fn; }
 };
 const call = async (tool, input, opts) => {
   if (!mcp) throw { code: "not_granted", message: "Keine Verbindung" };
-  const r = await mcp.callTool(SRV, tool, input, { cache: false, ...opts });
+  let r;
+  try { r = await mcp.callTool(SRV, tool, input, { cache: false, ...opts }); }
+  catch (e) { if (wrongConn(e, tool)) setWrong(e); throw e; }
   let p = r.payload ?? r.structuredContent;
   if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) {} }
   return p;
@@ -682,7 +722,7 @@ const refreshBalance = async () => {
     const p = await call("balance");
     if (typeof p?.credits === "number") { H.mcp = "ok"; H.mcpMsg = ""; drawHelp(); lastBalance = p.credits; $("credits").textContent = fmt(p.credits); $("credsub").textContent = "Credits" + (p.subscription_plan_type ? " · " + String(p.subscription_plan_type) : ""); }
     return p;
-  } catch (e) { if (helpMcp(e)) return null; note(say(e), "Erneut versuchen", boot); return null; }
+  } catch (e) { if (helpMcp(e) || (WRONG && wrongConn(e))) return null; note(say(e), "Erneut versuchen", boot); return null; }
 };
 const claimed = new Set();
 const refreshSpend = async batch => {
@@ -835,7 +875,7 @@ const poll = async () => {
       if (!act.length) break;
       let p;
       try { p = await call("jobs_wait", { jobs: act.map((j, i) => ({ index: i, job_id: j.id })), timeout_seconds: 15 }); fails = 0; }
-      catch (e) { if (++fails > 5) { note(say(e), "Weiter prüfen", () => { note(""); poll(); }); break; } await new Promise(r => setTimeout(r, 6000)); continue; }
+      catch (e) { if (WRONG && wrongConn(e)) break; if (++fails > 5) { note(say(e), "Weiter prüfen", () => { note(""); poll(); }); break; } await new Promise(r => setTimeout(r, 6000)); continue; }
       let done = false;
       for (const r of p?.jobs || []) {
         const j = S.jobs.find(x => x.id === r.job_id); if (!j) continue;
@@ -946,6 +986,7 @@ const withPeople = async (prompt, refs, names, say) => {
 };
 
 /* Start-Hilfe für den ersten Start: hakt sich selbst ab */
+const CONNSAY = "Öffne in Claude „Anpassen“ (oder die Einstellungen), dann „Connectors“. Klick auf „+ Hinzufügen“ und „Benutzerdefinierten Connector hinzufügen“. Name: Higgsfield. Adresse: https://mcp.higgsfield.ai/mcp. Dann bei Higgsfield anmelden. Nimm nicht den Eintrag „Higgsfield AI“ aus der Liste.";
 const H = { inst: "?", mcp: "?", mcpMsg: "", acc: "?", comp: "?" };
 const CONNECT = ["needs_reauth", "server_not_connected", "selection_required", "not_in_manifest", "not_granted"];
 const helpShown = () => !$("help").hidden;
@@ -963,7 +1004,7 @@ const askAccess = async () => {
 };
 const drawHelp = () => {
   if (NODESK) return drawHelpFar();
-  const done = { inst: H.inst === "inapp" || H.inst === "installed", mcp: H.mcp === "ok", acc: H.acc === "granted" };
+  const done = { inst: H.inst === "inapp" || H.inst === "installed", mcp: H.mcp === "ok" && !WRONG, acc: H.acc === "granted" };
   const open = (H.inst !== "?" && !done.inst) || (H.mcp !== "?" && !done.mcp) || (H.acc !== "?" && !done.acc);
   const show = !S.helpOff && open;
   $("help").hidden = !show;
@@ -980,9 +1021,10 @@ const drawHelp = () => {
       t("Öffne Higgsi in der Claude-App auf deinem Mac und wähle dort Als App installieren.")),
     step(2, done.mcp, "Higgsfield verbinden",
       done.mcp ? t("Erledigt. Dein Guthaben steht oben rechts.") :
+      WRONG ? t("Das ist die falsche Higgsfield-Verbindung. Die Schritte stehen in der Karte darüber.") :
       H.mcp === "?" ? t("Wird geprüft …") :
       H.mcp === "noclaude" ? t("Higgsi läuft nur in Claude. Öffne die App dort, dann klappt die Verbindung.") :
-      [t(H.mcpMsg || "Öffne in Claude die Einstellungen, dann Connectors, und füge Higgsfield hinzu. Danach einmal bei Higgsfield anmelden."), btn("Nochmal prüfen", () => { H.mcp = "?"; boot(); })]),
+      [t(H.mcpMsg || CONNSAY), btn("Nochmal prüfen", () => { H.mcp = "?"; boot(); })]),
     step(3, done.acc, mac("Zugriff auf den Mac erlauben"),
       done.acc ? t("Erledigt. Deine Bilder liegen im Ordner Higgsi in deinem Ordner Bilder.") :
       H.acc === "prompt" ? [t("Damit Higgsi Bilder anzeigen, speichern und Personen merken kann. Alles bleibt auf deinem Mac."), btn("Zugriff erlauben", askAccess)] :
@@ -991,7 +1033,7 @@ const drawHelp = () => {
       t("Claude erlaubt diesen Zugriff für Higgsi gerade nicht. Bilder und Videos erstellen und der Chat gehen trotzdem.")));
 };
 const drawHelpFar = () => {
-  const mcpOk = H.mcp === "ok", compOk = H.comp === "ok";
+  const mcpOk = H.mcp === "ok" && !WRONG, compOk = H.comp === "ok";
   const show = !S.helpOff && ((H.mcp !== "?" && !mcpOk) || H.comp === "missing");
   $("help").hidden = !show; $("install").hidden = true;
   if (!show) return;
@@ -1002,9 +1044,10 @@ const drawHelpFar = () => {
   $("hsteps").replaceChildren(
     step(1, mcpOk, "Higgsfield verbinden",
       mcpOk ? t("Erledigt. Dein Guthaben steht oben.") :
+      WRONG ? t("Das ist die falsche Higgsfield-Verbindung. Die Schritte stehen in der Karte darüber.") :
       H.mcp === "?" ? t("Wird geprüft …") :
       H.mcp === "noclaude" ? t("Higgsi läuft nur in Claude. Öffne Higgsi in der Claude-App unter Artefakte.") :
-      [t(H.mcpMsg || "Öffne in Claude die Einstellungen, dann Connectors, und füge Higgsfield hinzu. Danach einmal bei Higgsfield anmelden."), btn("Nochmal prüfen", () => { H.mcp = "?"; boot(); })]),
+      [t(H.mcpMsg || CONNSAY), btn("Nochmal prüfen", () => { H.mcp = "?"; boot(); })]),
     step(2, compOk, "Higgsi am Computer einrichten",
       compOk ? t("Erledigt. Dein Computer liefert Vorschaubilder und Personen.") :
       t("Öffne Higgsi einmal in der Claude-App auf deinem Computer, wähle dort Als App installieren und erlaube den Zugriff. Danach erscheinen hier Vorschaubilder und deine Personen.")),
@@ -1904,7 +1947,8 @@ const loadHistory = async () => {
       drawJob(j);
     }
     placeJobs(); save(); poll(); pvFill(); histDone = true; hwWork();
-  } catch (e) { if (!helpMcp(e)) note(say(e), "Erneut versuchen", boot); }
+    if (WRONG) { WRONG = ""; drawWrong(); drawHelp(); }
+  } catch (e) { if (!(WRONG && wrongConn(e)) && !helpMcp(e)) note(say(e), "Erneut versuchen", boot); }
   $("reload").disabled = false;
 };
 
